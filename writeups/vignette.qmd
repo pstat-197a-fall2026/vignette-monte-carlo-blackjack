@@ -218,3 +218,12 @@ ev %>%
 ```
 
 The simulated chart matches the basic strategy chart except for hard 12 vs 4 and 6 since it's too close to call with 5000 hands, and soft 18 vs A, where our hit once rule favors standing. The close calls show why the number of samples matters, as when two actions are nearly equal, the difference is smaller than the simulation's random noise, and more hands are needed to separate them.
+
+## Limitations of Monte Carlo Simulation
+
+Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player's strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.
+
+Another limitation is sampling error. Even in the blackjack scenario where the assumption is met, random variation and fluctuations from the random sampling process can still affect results. We see this in example 1 on the convergence plot, where the Monte Carlo estimate still fluctuates, even as it converges by the Law of Large Numbers. In example 2, there are minute differences in the recreation of the basic strategy chart due to sampling variation deciding the winner between two very close probabilities. 
+
+Finally, there is also the issue of computational cost. In example 2, we did not run as many simulations as we did in example 1 as it was necessary to simulate all possible scenarios of the player's hand and the dealer's upcard to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.
+
