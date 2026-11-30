@@ -94,7 +94,7 @@ To keep the example simple, we used these rules:
 
 We start with the helper functions. With an infinite deck, drawing a card is just picking one of the 13 ranks at random: 10/J/Q/K all count as 10, and an Ace is stored as 11. `hand_value()` adds up a hand and counts an Ace as 1 only when it would bust. `starting_hand()` deals a two card hand with a given total, for example soft 17 = Ace + 6.
 
-```{r}
+```{r, warning = FALSE, message = FALSE}
 library(tidyverse)
 set.seed(0)
 
@@ -129,7 +129,8 @@ starting_hand <- function(total, soft) {
 play_hand <- function(player_hand, upcard, action) {
   # 1 = win, 0 = tie, -1 = loss
   dealer_hand <- c(upcard, draw_card())
-  while (hand_value(dealer_hand) == 21) {   # assume the dealer already checked for blackjack
+  # assume the dealer already checked for blackjack
+  while (hand_value(dealer_hand) == 21) {   
     dealer_hand[2] <- draw_card()
   }
   
@@ -174,7 +175,9 @@ for (k in seq_len(nrow(HANDS))) {
   for (upcard in UPCARDS) {
     for (action in c('hit', 'stand')) {
       result <- replicate(N, play_hand(hand, upcard, action))
-      rows[[length(rows) + 1]] <- tibble(hand = label, total = total, soft = soft, upcard = upcard, action = action, result = result)
+      rows[[length(rows) + 1]] <- tibble(
+        hand = label, total = total, soft = soft, 
+        upcard = upcard, action = action, result = result)
     }
   }
 }
@@ -189,7 +192,9 @@ For each hand, upcard, and action, we computed the win rate and the average resu
 ```{r}
 summary <- sims %>%
   group_by(hand, total, soft, upcard, action) %>%
-  summarise(win_rate = mean(result == 1), expected_value = mean(result), .groups = 'drop')
+  summarise(win_rate = mean(result == 1), 
+            expected_value = mean(result), 
+            .groups = 'drop')
 
 ev <- summary %>%
   select(-win_rate) %>%
@@ -209,7 +214,8 @@ For example, with a hard 10 against a dealer 2, hitting wins about 55% of the ti
 ev %>%
   mutate(type = ifelse(soft, 'Soft totals', 'Hard totals'), 
          upcard = factor(upcard, levels = UPCARDS, 
-                         labels = c('2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'))) %>%
+                         labels = c('2', '3', '4', '5', '6', 
+                                    '7', '8', '9', '10', 'A'))) %>%
   ggplot(aes(x = upcard, y = factor(total), fill = best)) + 
   geom_tile(color = 'white') + 
   geom_text(aes(label = best)) + 
@@ -227,3 +233,14 @@ Another limitation is sampling error. Even in the blackjack scenario where the a
 
 Finally, there is also the issue of computational cost. In example 2, we did not run as many simulations as we did in example 1 as it was necessary to simulate all possible scenarios of the player's hand and the dealer's upcard to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.
 
+## Conclusion
+
+In this vignette, we introduced Monte Carlo simulation as a method to estimate probability through repeated random sampling.
+
+ - Example 1 demonstrates how estimated win rate converges as simulation count increases.
+ - Example 2 uses Monte Carlo simulation to estimate conditional win probabilities and expected value
+ 
+Further topics for exploration include:
+
+ - Markov Chain Monte Carlo (MCMC): using another example where the target distribution is difficult to sample from
+ - Reinforcement Learning (RL): extending blackjack example 2 to train an agent that uses the estimated expected values as a base and updates through simulated blackjack rounds.
