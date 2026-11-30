@@ -68,4 +68,153 @@ landing-site dispersion analysis for NASA's Mars missions, Bayesian computation 
 averaging returns over simulated episodes (Sutton & Barto use blackjack as their running example).
 
 In the rest of this vignette we apply these steps twice. **Example 1** estimates the player's overall win probability under a fixed strategy. 
-**Example 2** estimates conditional win probabilities for each (hand, upcard, action) combination to rebuild a hit/stand strategy chart.
+**Example 2** estimates the average result of hitting vs standing for each (hand, upcard, action) combination to rebuild a hit/stand strategy chart.
+
+## Example 2: Recreating a Hit/Stand Strategy Chart
+
+In Example 1 we estimated the player's overall win probability. Here we use Monte Carlo for optimization instead. For every combination of player and dealer upcard, we want to know whether it is a better choice to hit or stand. Putting all of those answers together gives a strategy chart that we can compare with the published basic strategy chart.
+
+Working out each of these 210 decisions would mean tracing every possible sequence of dealer draws by hand. With simulation, each decision is just "play it many times and average", and the same few lines of code handle every size.
+
+We follow the same steps as in the Methodology section:
+
+1. Define the target: the average result (+1 win, 0 tie, -1 loss) of hitting vs standing for each hand and upcard
+2. Specify the random model: an infinite deck, so every card is drawn independently with the same probabilities.
+3. Simulate one trial: play a single hand from a fixed starting point and record the result.
+4. Repeat and average: play each combination 5000 times and keep the action with the higher average.
+5. Quantify uncertainty: check whether 5000 hands is enough to separate the two actions.
+
+To keep the example simple, we used these rules:
+
+- The dealer hits on 16 or below and stands on all 17s, including soft 17.
+- The player can only stand, or hit once then stand. There is no doubling, splitting, or surrendering.
+- Published charts assume the dealer has already checked for blackjack, so we only kept deals where the dealer does not have one.
+
+### Setup
+
+We start with the helper functions. With an infinite deck, drawing a card is just picking one of the 13 ranks at random: 10/J/Q/K all count as 10, and an Ace is stored as 11. `hand_value()` adds up a hand and counts an Ace as 1 only when it would bust. `starting_hand()` deals a two card hand with a given total, for example soft 17 = Ace + 6.
+
+```{r}
+library(tidyverse)
+set.seed(0)
+
+deck <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11)
+
+draw_card <- function() {
+  sample(deck, 1)
+}
+
+hand_value <- function(hand) {
+  total <- sum(hand)
+  aces <- sum(hand == 11)
+  while (total > 21 && aces > 0) {  # only counts an ace as 1 when needed
+    total <- total - 10
+    aces <- aces - 1
+  }
+  total
+}
+
+starting_hand <- function(total, soft) {
+  if (soft) return (c(11, total - 11))
+  if (total <= 11) return(c(2, total - 2))
+  c(10, total - 10)
+}
+```
+
+### Simulating one hand
+
+`play_hand()` plays one hand from a fixed starting point. It takes the player's hand, the dealer's upcard and the action ("hit" or "stand"), then returns 1 for a win, 0 for a tie, and -1 for a loss.
+
+```{r}
+play_hand <- function(player_hand, upcard, action) {
+  # 1 = win, 0 = tie, -1 = loss
+  dealer_hand <- c(upcard, draw_card())
+  while (hand_value(dealer_hand) == 21) {   # assume the dealer already checked for blackjack
+    dealer_hand[2] <- draw_card()
+  }
+  
+  # player's turn: stand or hit once then stand
+  if (action == 'hit') {
+    player_hand <- c(player_hand, draw_card())
+    if (hand_value(player_hand) > 21) return(-1)
+  }
+  
+  # dealer's turn: hit on 16 or below, stand on 17 or above
+  while (hand_value(dealer_hand) <= 16) {
+    dealer_hand <- c(dealer_hand, draw_card())
+  }
+  if (hand_value(dealer_hand) > 21) return(1)
+  
+  
+  player <- hand_value(player_hand)
+  dealer <- hand_value(dealer_hand)
+  if (player > dealer) return(1)
+  if (player < dealer) return(-1)
+  0
+}
+```
+
+### Running the simulation
+
+Instead of dealing random hands, we fix each starting hand (hard 8-20, soft 13-20) and play it 5000 times for each dealer upcard and action, so rare hands get as many samples as common ones. We start at hard 8, like published charts, because hitting is always best below that. Each row of `sims` is one simulated hand: the player's hand, the dealer's upcard, the action, and the result.
+
+```{r}
+#| cache: true
+N <- 5000   # hands per (hand, upcard, action)
+UPCARDS <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+HANDS <- bind_rows(tibble(total = 8:20, soft = FALSE), 
+                   tibble(total = 13:20, soft = TRUE))
+
+rows <- list()
+for (k in seq_len(nrow(HANDS))) {
+  total <- HANDS$total[k]
+  soft <- HANDS$soft[k]
+  hand <- starting_hand(total, soft)
+  label <- paste(ifelse(soft, 'soft', 'hard'), total)
+  for (upcard in UPCARDS) {
+    for (action in c('hit', 'stand')) {
+      result <- replicate(N, play_hand(hand, upcard, action))
+      rows[[length(rows) + 1]] <- tibble(hand = label, total = total, soft = soft, upcard = upcard, action = action, result = result)
+    }
+  }
+}
+
+sims <- bind_rows(rows)
+```
+
+### Analysis
+
+For each hand, upcard, and action, we computed the win rate and the average result. We compared actions by average result rather than the win rate alone since a tie is better than a loss. The best action is whichever has the higher average.
+
+```{r}
+summary <- sims %>%
+  group_by(hand, total, soft, upcard, action) %>%
+  summarise(win_rate = mean(result == 1), expected_value = mean(result), .groups = 'drop')
+
+ev <- summary %>%
+  select(-win_rate) %>%
+  pivot_wider(names_from = action, values_from = expected_value) %>%
+  mutate(best = ifelse(hit > stand, 'H', 'S'))
+head(summary, 10)
+```
+
+For example, with a hard 10 against a dealer 2, hitting wins about 55% of the time, while standing wins only about 37% because standing on 10 only wins when the dealer busts.
+
+### Results
+
+```{r}
+#| fig-width: 10
+#| fig-height: 6
+
+ev %>%
+  mutate(type = ifelse(soft, 'Soft totals', 'Hard totals'), 
+         upcard = factor(upcard, levels = UPCARDS, 
+                         labels = c('2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'))) %>%
+  ggplot(aes(x = upcard, y = factor(total), fill = best)) + 
+  geom_tile(color = 'white') + 
+  geom_text(aes(label = best)) + 
+  facet_wrap(~type, scales = 'free_y') + 
+  labs(x = 'Dealer upcard', y = 'Player total', fill = 'Best action')
+```
+
+The simulated chart matches the basic strategy chart except for hard 12 vs 4 and 6 since it's too close to call with 5000 hands, and soft 18 vs A, where our hit once rule favors standing. The close calls show why the number of samples matters, as when two actions are nearly equal, the difference is smaller than the simulation's random noise, and more hands are needed to separate them.
