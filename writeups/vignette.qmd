@@ -75,7 +75,7 @@ In the rest of this vignette we apply these steps twice. **Example 1** estimates
 ## Example 1: Monte Carlo Estimation
 We use Monte Carlo methods to estimate the expected profit/loss of the player under a basic strategy. A basic strategy is a deterministic set of decisions for every combination of player and dealer totals that we may encounter. For the simplicity of this example, we limit the actions for the player to hitting (drawing another card) and standing (ending the turn). Given the set of decisions, we will run many simulations of blackjack to approximate the expected profit/loss rate. The basic strategy we want to evaluate looks like this:
 
-![Source: [https://saliu.com/bbs/messages/593.html](https://saliu.com/bbs/messages/593.html)](vignette_files/hit-stand.png)
+![Figure 1: One of many blackjack basic strategy charts. Source: [https://saliu.com/bbs/messages/593.html](https://saliu.com/bbs/messages/593.html)](vignette_files/hit-stand.png)
 
 This basic strategy is an example of a policy, where a policy is the rule used to determine actions until no more actions are left to be done. In the blackjack example, the player continues to hit until they reach a stopping condition, which is either the player going over 21, or reaching one of the gray squares in the chart above. This is a very simple example of Monte Carlo policy evaluation, although typically, the return at each possible state would be calculated. Monte Carlo policy evaluation is just one of many applications in the field of reinforcement learning. 
 
@@ -260,7 +260,7 @@ We can then analyze the results:
 data.frame(win_rate = mean(outcomes > 0), tie_rate = mean(outcomes == 0), loss_rate = mean(outcomes < 0), expected_value = mean(outcomes))
 ```
 Through Monte Carlo simulation, we are able to estimate the expected return for the player in each blackjack game under our simple example. In our case, the expected return for the player is -0.0257, meaning the player is expected to lose 2.57% of their bet in each round of blackjack. We can also investigate the convergence of the approximation. We can see the uncertainty in our estimate based on whether the estimate has appeared to converge. 
-```{r, warning = F, message = F}
+```{r, warning = F, message = F, fig.cap="Figure 2: Convergence of the player's expected value."}
 library(tidyverse)
 convergence <- data.frame(trial = 1:length(outcomes), edge = cumsum(outcomes) / seq_along(outcomes))
 ggplot(convergence, aes(x = trial, y = edge)) + geom_line() + labs(x = "Trial #", y = "Expected Return Estimate") # see the convergence of the player's expected value
@@ -410,6 +410,7 @@ For example, with a hard 10 against a dealer 2, hitting wins about 55% of the ti
 ```{r}
 #| fig-width: 10
 #| fig-height: 6
+#| fig-cap: "Figure 3: Results of our optimized basic strategy chart"
 
 ev %>%
   mutate(type = ifelse(soft, 'Soft totals', 'Hard totals'), 

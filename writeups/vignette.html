@@ -236,7 +236,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="vignette_files/hit-stand.png" class="img-fluid figure-img"></p>
-<figcaption>Source: <a href="https://saliu.com/bbs/messages/593.html">https://saliu.com/bbs/messages/593.html</a></figcaption>
+<figcaption>Figure 1: One of many blackjack basic strategy charts. Source: <a href="https://saliu.com/bbs/messages/593.html">https://saliu.com/bbs/messages/593.html</a></figcaption>
 </figure>
 </div>
 <p>This basic strategy is an example of a policy, where a policy is the rule used to determine actions until no more actions are left to be done. In the blackjack example, the player continues to hit until they reach a stopping condition, which is either the player going over 21, or reaching one of the gray squares in the chart above. This is a very simple example of Monte Carlo policy evaluation, although typically, the return at each possible state would be calculated. Monte Carlo policy evaluation is just one of many applications in the field of reinforcement learning.</p>
@@ -419,9 +419,10 @@ window.Quarto = {
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>convergence <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">trial =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(outcomes), <span class="at">edge =</span> <span class="fu">cumsum</span>(outcomes) <span class="sc">/</span> <span class="fu">seq_along</span>(outcomes))</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(convergence, <span class="fu">aes</span>(<span class="at">x =</span> trial, <span class="at">y =</span> edge)) <span class="sc">+</span> <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Trial #"</span>, <span class="at">y =</span> <span class="st">"Expected Return Estimate"</span>) <span class="co"># see the convergence of the player's expected value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="vignette_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Figure 2: Convergence of the player’s expected value.</figcaption>
 </figure>
 </div>
 </div>
@@ -584,9 +585,10 @@ window.Quarto = {
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>type, <span class="at">scales =</span> <span class="st">'free_y'</span>) <span class="sc">+</span> </span>
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">'Dealer upcard'</span>, <span class="at">y =</span> <span class="st">'Player total'</span>, <span class="at">fill =</span> <span class="st">'Best action'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="vignette_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="960"></p>
+<figcaption>Figure 3: Results of our optimized basic strategy chart</figcaption>
 </figure>
 </div>
 </div>
