@@ -26,9 +26,15 @@ e.g. the fraction of simulated hands the player wins.
 
 ## Motivation
 
-Monte Carlo methods started with a card game. In 1946, Stanislaw Ulam was recovering from an illness and playing solitaire. He wondered how likely a random deal was to come out. After trying to work it out combinatorially, he realized it was easier to just play many games and count the wins. He and John von Neumann developed the idea at Los Alamos, and Nicholas Metropolis named it after the Monte Carlo casino, located in Monaco. 
+We want to estimate the player's win probability and expected payoff under a fixed strategy, and in Example 2, the win probability for each (hand, upcard, action) combination. Each is an expectation, $\theta = E[h(X)]$, where $X$ is the random order of the cards and $h$ is the result of playing one hand.
 
-Blackjack has the same problem. One hand is easy to simulate: deal cards, follow rules, see who wins. But the exact probability is tedious to derive. The dealer’s draws depend on which cards have already appeared, a finite shoe makes successive draws independent, and every hit-or-stand decision branches the game tree. Simulation sidesteps all of this. And if we want to change a rule (dealer hits soft 17, six decks instead of one), we edit a line of code instead of redoing the math.
+**The exact answer is hard to derive.** Calculating $P(\text{win})$ directly means adding up every sequence of cards that could come out of the shoe. The player's hit/stand decisions depend on their total and the dealer's upcard, aces count as 1 or 11, and the dealer draws an unknown number of cards. On top of that, cards are drawn without replacement, so each draw depends on every card already dealt. Assuming an infinite deck makes the math easier, but then we're no longer modeling the game we set up.
+
+**Simulating one hand is easy.** The rules of blackjack already work like an algorithm: deal, follow the strategy, let the dealer play, compare totals. Monte Carlo makes use of this by playing $n$ hands and averaging the results.
+
+**We can measure how much to trust the estimate.** Payoffs are bounded between $-1$ and $+1.5$, so the Central Limit Theorem applies and the standard error shrinks like $\sigma/\sqrt{n}$. This matters because the house edge is only a few percent, so we need enough hands for the uncertainty to be smaller than the edge itself.
+
+**It's easy to change the rules.** Switching the number of decks, having the dealer hit on soft 17, or changing the strategy means editing one line of code instead of redoing the math.
 
 ## Methodology
 
