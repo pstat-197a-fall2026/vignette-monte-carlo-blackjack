@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Monte Carlo Blackjack Vignette</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="vignette_files/libs/clipboard/clipboard.min.js"></script>
+<script src="vignette_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="vignette_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="vignette_files/libs/quarto-html/popper.min.js"></script>
+<script src="vignette_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="vignette_files/libs/quarto-html/anchor.min.js"></script>
+<link href="vignette_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="vignette_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="vignette_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="vignette_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="vignette_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Monte Carlo Blackjack Vignette</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Authors</div>
+    <div class="quarto-title-meta-contents">
+             <p>Anika Achary </p>
+             <p>Elijah Gabriel Ret </p>
+             <p>Kendrick Lam </p>
+             <p>Ryan Au </p>
+             <p>Sophia Leng </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level1">
+<h1>Introduction</h1>
+<p>The “Monte Carlo method”, originally developed by Stanisław Ulam and John von Neumann in 1946, is a statistical method that relies on repeated random sampling to obtain some sort of a numerical result. Conceptually, it uses randomness to solve complex problems regarding uncertainty. By using random sampling, these methods allow researchers and professionals to approximate solutions for problems in areas such as finance, engineering, physics, statistics, and artificial intelligence. They are particularly useful for risk assessment, optimization, numerical integration, and modeling systems with uncertain inputs. For our vignette, we will base our examples on a popular casino game, Blackjack.</p>
+<section id="definition" class="level2">
+<h2 class="anchored" data-anchor-id="definition">Definition</h2>
+<p>Monte Carlo simulation estimates an unknown quantity by randomly sampling and simulating a process many times and averaging what happens. Formally, it is a multiple probability simulation technique that estimates a range of possible outcomes or results for a system or process by having it be run many times, with randomly sampled inputs drawn from defined probability distributions. Instead of a singular fixed value for unknown variables, it runs thousands or even millions of scenarios, each with different input values, aggregating results into a distribution of possible outcomes.</p>
+<p>If the quantity we want is an expectation <span class="math inline">\(\theta = \mathbb{E}[h(X)]\)</span>, we draw <span class="math inline">\(X_1, \dots, X_n\)</span> independently and compute</p>
+<p><span class="math display">\[
+\hat{\theta}_n = \frac{1}{n}\sum_{i=1}^{n} h(X_i)
+\]</span></p>
+<p>Probabilities are a special case. Since <span class="math inline">\(P(A) = \mathbb{E}[\mathbf{1}_{\{X \in A\}}]\)</span>, the Monte Carlo estimate of a probability is just the fraction of simulations where <span class="math inline">\(A\)</span> happened, e.g.&nbsp;the fraction of simulated hands the player wins.</p>
+</section>
+<section id="motivation" class="level2">
+<h2 class="anchored" data-anchor-id="motivation">Motivation</h2>
+<p>Monte Carlo methods started with a card game. In 1946, Stanislaw Ulam was recovering from an illness and playing solitaire. He wondered how likely a random deal was to come out. After trying to work it out combinatorially, he realized it was easier to just play many games and count the wins. He and John von Neumann developed the idea at Los Alamos, and Nicholas Metropolis named it after the Monte Carlo casino, located in Monaco.</p>
+<p>Blackjack has the same problem. One hand is easy to simulate: deal cards, follow rules, see who wins. But the exact probability is tedious to derive. The dealer’s draws depend on which cards have already appeared, a finite shoe makes successive draws independent, and every hit-or-stand decision branches the game tree. Simulation sidesteps all of this. And if we want to change a rule (dealer hits soft 17, six decks instead of one), we edit a line of code instead of redoing the math.</p>
+</section>
+<section id="methodology" class="level2">
+<h2 class="anchored" data-anchor-id="methodology">Methodology</h2>
+<p>Every Monte Carlo study in this vignette follows the same steps:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>General</th>
+<th>In blackjack</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Define the target</td>
+<td>the quantity <span class="math inline">\(\theta\)</span> to estimate</td>
+<td><span class="math inline">\(P(\text{win})\)</span>, expected payoff, or <span class="math inline">\(P(\text{win} \mid \text{hand}, \text{upcard}, \text{action})\)</span></td>
+</tr>
+<tr class="even">
+<td>2. Specify the random model</td>
+<td>the distribution of the inputs</td>
+<td>infinite deck (draws with replacement) vs.&nbsp;finite shoe; dealer stands on soft 17</td>
+</tr>
+<tr class="odd">
+<td>3. Simulate one trial</td>
+<td>generate inputs, apply the rule <span class="math inline">\(h\)</span></td>
+<td>deal, play the hand under fixed rules, record the outcome</td>
+</tr>
+<tr class="even">
+<td>4. Repeat and average</td>
+<td>compute <span class="math inline">\(\hat{\theta}_n\)</span></td>
+<td>win rate over <span class="math inline">\(n\)</span> hands</td>
+</tr>
+<tr class="odd">
+<td>5. Quantify uncertainty</td>
+<td>standard error, CI, convergence</td>
+<td>is <span class="math inline">\(n\)</span> large enough to trust the estimate?</td>
+</tr>
+</tbody>
+</table>
+<p>What’s the probability of being dealt a natural blackjack (an ace plus a 10-value card) from a single 52-card deck? The exact answer is <span class="math inline">\(\frac{4 \cdot 16}{\binom{52}{2}} \approx 0.0483\)</span>, so we can see whether simulation recovers it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>deck <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">11</span>), <span class="at">times =</span> <span class="dv">4</span>)   </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 52 cards, aces counted as 11</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>is_natural <span class="ot">&lt;-</span> <span class="cf">function</span>() <span class="fu">sum</span>(<span class="fu">sample</span>(deck, <span class="dv">2</span>)) <span class="sc">==</span> <span class="dv">21</span>  </span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># two aces = 22, so not counted</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>p_hat <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">replicate</span>(n, <span class="fu">is_natural</span>()))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(p_hat <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p_hat) <span class="sc">/</span> n)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">estimate =</span> p_hat, <span class="at">lower =</span> p_hat <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se, <span class="at">upper =</span> p_hat <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">exact =</span> <span class="dv">4</span> <span class="sc">*</span> <span class="dv">16</span> <span class="sc">/</span> <span class="fu">choose</span>(<span class="dv">52</span>, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  estimate      lower      upper      exact 
+0.04697000 0.04565865 0.04828135 0.04826546 </code></pre>
+</div>
+</div>
+</section>
+<section id="application" class="level2">
+<h2 class="anchored" data-anchor-id="application">Application</h2>
+<p>Monte Carlo methods appear wherever a system is easy to simulate but hard to solve: neutron transport at Los Alamos (where the method was born), option pricing in finance, landing-site dispersion analysis for NASA’s Mars missions, Bayesian computation through MCMC, and reinforcement learning, where agents estimate the value of a strategy by averaging returns over simulated episodes (Sutton &amp; Barto use blackjack as their running example).</p>
+<p>In the rest of this vignette we apply these steps twice. <strong>Example 1</strong> estimates the expected profit/loss percentage per bet, under a fixed strategy. <strong>Example 2</strong> estimates the average result of hitting vs standing for each (hand, upcard, action) combination to rebuild a hit/stand strategy chart.</p>
+</section>
+<section id="example-1-monte-carlo-estimation" class="level2">
+<h2 class="anchored" data-anchor-id="example-1-monte-carlo-estimation">Example 1: Monte Carlo Estimation</h2>
+<p>We use Monte Carlo methods to estimate the expected profit/loss of the player under a basic strategy. A basic strategy is a deterministic set of decisions for every combination of player and dealer totals that we may encounter. For the simplicity of this example, we limit the actions for the player to hitting (drawing another card) and standing (ending the turn). Given the set of decisions, we will run many simulations of blackjack to approximate the expected profit/loss rate. The basic strategy we want to evaluate looks like this:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="vignette_files/hit-stand.png" class="img-fluid figure-img"></p>
+<figcaption>Source: <a href="https://saliu.com/bbs/messages/593.html">https://saliu.com/bbs/messages/593.html</a></figcaption>
+</figure>
+</div>
+<p>This basic strategy is an example of a policy, where a policy is the rule used to determine actions until no more actions are left to be done. In the blackjack example, the player continues to hit until they reach a stopping condition, which is either the player going over 21, or reaching one of the gray squares in the chart above. This is a very simple example of Monte Carlo policy evaluation, although typically, the return at each possible state would be calculated. Monte Carlo policy evaluation is just one of many applications in the field of reinforcement learning.</p>
+<section id="setup" class="level3">
+<h3 class="anchored" data-anchor-id="setup">Setup</h3>
+<p>We define various helper functions to help us simulate blackjack. These functions involve generating the shoe, or possible cards that the player and dealer may draw from, calculating the value of a card and a hand, determining if the hand is soft (has an ace card valued at 11), and drawing a card.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate the full deck (shoe)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>generate_shoe <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">decks =</span> <span class="dv">8</span>){</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  one_deck <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">9</span>), <span class="dv">4</span>), <span class="fu">rep</span>(<span class="dv">10</span>, <span class="dv">16</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">rep</span>(one_deck, decks))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate value of a single card</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>card_value <span class="ot">&lt;-</span> <span class="cf">function</span>(card){</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  values <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"2"</span> <span class="ot">=</span> <span class="dv">2</span>, <span class="st">"3"</span> <span class="ot">=</span> <span class="dv">3</span>, <span class="st">"4"</span> <span class="ot">=</span> <span class="dv">4</span>, <span class="st">"5"</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">"6"</span> <span class="ot">=</span> <span class="dv">6</span>, <span class="st">"7"</span> <span class="ot">=</span> <span class="dv">7</span>, <span class="st">"8"</span> <span class="ot">=</span> <span class="dv">8</span>, <span class="st">"9"</span> <span class="ot">=</span> <span class="dv">9</span>, <span class="st">"10"</span> <span class="ot">=</span> <span class="dv">10</span>, <span class="st">"A"</span> <span class="ot">=</span> <span class="dv">11</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(values[card])</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate hand value</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Input: current hand (all drawn cards)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Output: Hand value</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>hand_value <span class="ot">&lt;-</span> <span class="cf">function</span>(hand){</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">=</span> <span class="fu">sum</span>(<span class="fu">sapply</span>(hand, card_value))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  num_aces <span class="ot">=</span> <span class="fu">length</span>(<span class="fu">which</span>(hand <span class="sc">==</span> <span class="st">"A"</span>))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span>(total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">&amp;&amp;</span> num_aces <span class="sc">&gt;</span> <span class="dv">0</span>){ <span class="co"># Treat aces as 11 unless absolutely needed to</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    total <span class="ot">=</span> total <span class="sc">-</span> <span class="dv">10</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    num_aces <span class="ot">=</span> num_aces <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(total)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Determine if the hand is soft (has an ace treated as an 11)</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>is_soft_hand <span class="ot">&lt;-</span> <span class="cf">function</span>(hand){</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">=</span> <span class="fu">sum</span>(<span class="fu">sapply</span>(hand, card_value))</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  num_aces <span class="ot">=</span> <span class="fu">length</span>(<span class="fu">which</span>(hand <span class="sc">==</span> <span class="st">"A"</span>))</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">&amp;&amp;</span> num_aces <span class="sc">&gt;</span> <span class="dv">0</span>){</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Treat aces as 11 unless absolutely needed to</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    total <span class="ot">=</span> total <span class="sc">-</span> <span class="dv">10</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    num_aces <span class="ot">=</span> num_aces <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  soft <span class="ot">=</span> num_aces <span class="sc">&gt;</span> <span class="dv">0</span> <span class="co"># There is at least 1 ace that is worth 11</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(soft)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Return 1 card from deck, remove it from the deck</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>draw_card <span class="ot">&lt;-</span> <span class="cf">function</span>(shoe){</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Drawing Card"</span>)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>  index <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">length</span>(shoe), <span class="dv">1</span>)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>  card <span class="ot">&lt;-</span> shoe[index]</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  shoe <span class="ot">&lt;&lt;-</span> shoe[<span class="sc">-</span>index] <span class="co"># remove drawn card from deck</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(card)</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We then define the blackjack function which simulates a round of blackjack. Here, we use a shoe that consists of 8 decks. That is, we start a simulation with a shoe that has 8 decks worth of cards. When the shoe drops below 2 decks of cards (104 cards) after multiple simulations, we will reset the shoe by regenerating it.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>blackjack_round <span class="ot">&lt;-</span> <span class="cf">function</span>(){</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">exists</span>(<span class="st">"shoe"</span>, <span class="at">envir =</span> .GlobalEnv) <span class="sc">==</span> F <span class="sc">||</span> <span class="fu">length</span>(shoe) <span class="sc">&lt;=</span> <span class="dv">104</span>){ <span class="co"># Check if shoe exists or if there are less than 2 decks worth of cards remaining</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    shoe <span class="ot">&lt;&lt;-</span> <span class="fu">generate_shoe</span>(<span class="at">decks =</span> <span class="dv">8</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Create hands</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  player_hand <span class="ot">=</span> <span class="fu">c</span>()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  dealer_hand <span class="ot">=</span> <span class="fu">c</span>()</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Deal initial hand</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>){</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    dealer_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(dealer_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  dealer_upcard_value <span class="ot">&lt;-</span> <span class="fu">card_value</span>(dealer_hand[<span class="dv">2</span>])</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Check if either player has blackjack</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">hand_value</span>(dealer_hand) <span class="sc">==</span> <span class="dv">21</span>){</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">==</span> <span class="dv">21</span>){</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="st">"Both players have blackjack"</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="dv">0</span>) <span class="co"># both players have blackjack</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>{</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="st">"Dealer has blackjack"</span>)</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>) <span class="co"># only dealer has blackjack</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">==</span> <span class="dv">21</span>){</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">message</span>(<span class="st">"Player has blackjack"</span>)</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fl">1.5</span>) <span class="co"># only player has blackjack</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Player's Turn</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span>(<span class="cn">TRUE</span>){ <span class="co"># Keep hitting until a stand condition is met</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(<span class="fu">is_soft_hand</span>(player_hand)){ <span class="co"># soft hand</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&lt;=</span> <span class="dv">17</span>){ <span class="co"># hit on soft 17 or lower</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>        player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span> <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;=</span> <span class="dv">19</span>){ <span class="co"># stand on soft 19 or higher</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span> <span class="cf">if</span>(dealer_upcard_value <span class="sc">&gt;=</span> <span class="dv">9</span>){ <span class="co"># hit on soft 18 with dealer upcard 9, 10, A</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>        player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span>{ <span class="co"># stand on soft 18 with dealer upcard below 9</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>{ <span class="co"># hard hand</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&lt;=</span> <span class="dv">11</span>){ <span class="co"># hit on 11 or below</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>        player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span> <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;=</span> <span class="dv">17</span>){ <span class="co"># stand on hard 17 or above</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span> <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;=</span> <span class="dv">13</span> <span class="sc">&amp;&amp;</span> <span class="fu">hand_value</span>(player_hand) <span class="sc">&lt;=</span> <span class="dv">16</span>){ <span class="co"># hand value is 13-16</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span>(dealer_upcard_value <span class="sc">&gt;=</span> <span class="dv">7</span>){ <span class="co"># hit if dealer upcard is 7 or more</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>          player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>{</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>          <span class="cf">break</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>      <span class="cf">else</span>{ <span class="co"># hand value is 12</span></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span>(dealer_upcard_value <span class="sc">%in%</span> <span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>){</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>          <span class="cf">break</span></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>{</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>          player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;</span> <span class="dv">21</span>){ <span class="co"># check if player busts</span></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="st">"Player busts"</span>)</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>) </span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Dealer's Turn (hit if 16 or lower, stand if 17 or higher)</span></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span>(<span class="fu">hand_value</span>(dealer_hand) <span class="sc">&lt;=</span> <span class="dv">16</span>){</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a>    dealer_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(dealer_hand, <span class="fu">draw_card</span>(shoe))</span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(<span class="fu">hand_value</span>(dealer_hand) <span class="sc">&gt;</span> <span class="dv">21</span>){ <span class="co"># check if dealer busts</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="st">"Dealer busts"</span>)</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="dv">1</span>)</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Play is complete, determine who wins</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;</span> <span class="fu">hand_value</span>(dealer_hand)){</span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>    <span class="fu">message</span>(<span class="st">"Player wins"</span>)</span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="dv">1</span>)</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span> <span class="cf">if</span>(<span class="fu">hand_value</span>(player_hand) <span class="sc">&lt;</span> <span class="fu">hand_value</span>(dealer_hand)){</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>    <span class="fu">message</span>(<span class="st">"Dealer wins"</span>)</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span>{ <span class="co"># tie</span></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a>    <span class="fu">message</span>(<span class="st">"Tie hands"</span>)</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="dv">0</span>)</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To implement the Monte Carlo estimation of expected value, we will repeatedly run the blackjack simulation which samples multiple blackjack hand combinations and then calculate the average return. For our case, a win against the dealer counts as +1, or 100% of the original bet. A loss against the dealer counts as -1. If the dealer and player tie, the return is counted as 0. If the player gets a blackjack, then the player gets a return of +1.5, equivalent to 150% of the original bet. This is equivalent to 3:2 odds. As defined in our definitions, we are estimating the expectation like this: <span class="math display">\[
+\widehat{\mathbb{E}[X]} = \frac{1}{n}\sum_{i=1}^{n} X_i
+\]</span> where <span class="math inline">\(X_i\)</span> represents the return of one game. We write a simple loop to simulate blackjack 10000 times.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">12192005</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>){</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  outcomes <span class="ot">&lt;-</span> <span class="fu">c</span>(outcomes, <span class="fu">blackjack_round</span>()) </span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can then analyze the results:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">win_rate =</span> <span class="fu">mean</span>(outcomes <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">tie_rate =</span> <span class="fu">mean</span>(outcomes <span class="sc">==</span> <span class="dv">0</span>), <span class="at">loss_rate =</span> <span class="fu">mean</span>(outcomes <span class="sc">&lt;</span> <span class="dv">0</span>), <span class="at">expected_value =</span> <span class="fu">mean</span>(outcomes))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  win_rate tie_rate loss_rate expected_value
+1   0.4325   0.0858    0.4817        -0.0257</code></pre>
+</div>
+</div>
+<p>Through Monte Carlo simulation, we are able to estimate the expected return for the player in each blackjack game under our simple example. In our case, the expected return for the player is -0.0257, meaning the player is expected to lose 2.57% of their bet in each round of blackjack. We can also investigate the convergence of the approximation. We can see the uncertainty in our estimate based on whether the estimate has appeared to converge.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>convergence <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">trial =</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(outcomes), <span class="at">edge =</span> <span class="fu">cumsum</span>(outcomes) <span class="sc">/</span> <span class="fu">seq_along</span>(outcomes))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(convergence, <span class="fu">aes</span>(<span class="at">x =</span> trial, <span class="at">y =</span> edge)) <span class="sc">+</span> <span class="fu">geom_line</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Trial #"</span>, <span class="at">y =</span> <span class="st">"Expected Return Estimate"</span>) <span class="co"># see the convergence of the player's expected value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="vignette_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The approximation only starts to really stop fluctuating after 5000 trials. With fewer trials, the estimate can fluctuate significantly more. This shows the importance of choosing a sample size: a sample size that is too small may not converge fast enough while a large sample size may be too computationally expensive to run.</p>
+</section>
+</section>
+<section id="example-2-recreating-a-hitstand-strategy-chart" class="level2">
+<h2 class="anchored" data-anchor-id="example-2-recreating-a-hitstand-strategy-chart">Example 2: Recreating a Hit/Stand Strategy Chart</h2>
+<p>In Example 1, we used estimation to approximate the player’s expected return. Here we use Monte Carlo for optimization instead. For every combination of player and dealer upcard, we want to know whether it is a better choice to hit or stand. Putting all of those answers together gives a strategy chart that we can compare with the published basic strategy chart.</p>
+<p>Working out each of these decisions would mean tracing every possible sequence of dealer draws by hand. With simulation, each decision is just “play it many times and average”, and the same few lines of code handle every size.</p>
+<p>We follow the same steps as in the Methodology section:</p>
+<ol type="1">
+<li>Define the target: the average result (+1 win, 0 tie, -1 loss) of hitting vs standing for each hand and upcard</li>
+<li>Specify the random model: here an infinite deck is used so every card is drawn independently with the same probabilities. This differs from example 1 which uses a finite number of cards.</li>
+<li>Simulate one trial: play a single hand from a fixed starting point and record the result.</li>
+<li>Repeat and average: play each combination 5000 times and keep the action with the higher average.</li>
+<li>Quantify uncertainty: check whether 5000 hands is enough to separate the two actions.</li>
+</ol>
+<p>To keep the example simple, we used these rules:</p>
+<ul>
+<li>The dealer hits on 16 or below and stands on all 17s, including soft 17.</li>
+<li>The player can only stand, or hit once then stand. There is no doubling, splitting, or surrendering.</li>
+<li>Published charts assume the dealer has already checked for blackjack, so we only kept deals where the dealer does not have one.</li>
+</ul>
+<section id="setup-1" class="level3">
+<h3 class="anchored" data-anchor-id="setup-1">Setup</h3>
+<p>We start with the helper functions. With an infinite deck, drawing a card is just picking one of the 13 ranks at random: 10/J/Q/K all count as 10, and an Ace is stored as 11. <code>hand_value()</code> adds up a hand and counts an Ace as 1 only when it would bust. <code>starting_hand()</code> deals a two card hand with a given total, for example soft 17 = Ace + 6.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">0</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>deck <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">11</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>draw_card <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample</span>(deck, <span class="dv">1</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>hand_value <span class="ot">&lt;-</span> <span class="cf">function</span>(hand) {</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  aces <span class="ot">&lt;-</span> <span class="fu">sum</span>(hand <span class="sc">==</span> <span class="dv">11</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (total <span class="sc">&gt;</span> <span class="dv">21</span> <span class="sc">&amp;&amp;</span> aces <span class="sc">&gt;</span> <span class="dv">0</span>) {  <span class="co"># only counts an ace as 1 when needed</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    total <span class="ot">&lt;-</span> total <span class="sc">-</span> <span class="dv">10</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    aces <span class="ot">&lt;-</span> aces <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  total</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>starting_hand <span class="ot">&lt;-</span> <span class="cf">function</span>(total, soft) {</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (soft) <span class="fu">return</span> (<span class="fu">c</span>(<span class="dv">11</span>, total <span class="sc">-</span> <span class="dv">11</span>))</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (total <span class="sc">&lt;=</span> <span class="dv">11</span>) <span class="fu">return</span>(<span class="fu">c</span>(<span class="dv">2</span>, total <span class="sc">-</span> <span class="dv">2</span>))</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">10</span>, total <span class="sc">-</span> <span class="dv">10</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="simulating-one-hand" class="level3">
+<h3 class="anchored" data-anchor-id="simulating-one-hand">Simulating one hand</h3>
+<p><code>play_hand()</code> plays one hand from a fixed starting point. It takes the player’s hand, the dealer’s upcard and the action (“hit” or “stand”), then returns 1 for a win, 0 for a tie, and -1 for a loss.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>play_hand <span class="ot">&lt;-</span> <span class="cf">function</span>(player_hand, upcard, action) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1 = win, 0 = tie, -1 = loss</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  dealer_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(upcard, <span class="fu">draw_card</span>())</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># assume the dealer already checked for blackjack</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(dealer_hand) <span class="sc">==</span> <span class="dv">21</span>) {   </span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    dealer_hand[<span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fu">draw_card</span>()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># player's turn: stand or hit once then stand</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (action <span class="sc">==</span> <span class="st">'hit'</span>) {</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    player_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(player_hand, <span class="fu">draw_card</span>())</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">hand_value</span>(player_hand) <span class="sc">&gt;</span> <span class="dv">21</span>) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># dealer's turn: hit on 16 or below, stand on 17 or above</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">hand_value</span>(dealer_hand) <span class="sc">&lt;=</span> <span class="dv">16</span>) {</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    dealer_hand <span class="ot">&lt;-</span> <span class="fu">c</span>(dealer_hand, <span class="fu">draw_card</span>())</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">hand_value</span>(dealer_hand) <span class="sc">&gt;</span> <span class="dv">21</span>) <span class="fu">return</span>(<span class="dv">1</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  player <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(player_hand)</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  dealer <span class="ot">&lt;-</span> <span class="fu">hand_value</span>(dealer_hand)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player <span class="sc">&gt;</span> dealer) <span class="fu">return</span>(<span class="dv">1</span>)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (player <span class="sc">&lt;</span> dealer) <span class="fu">return</span>(<span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  <span class="dv">0</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="running-the-simulation" class="level3">
+<h3 class="anchored" data-anchor-id="running-the-simulation">Running the simulation</h3>
+<p>Instead of dealing random hands, we fix each starting hand (hard 8-20, soft 13-20) and play it 5000 times for each dealer upcard and action, so rare hands get as many samples as common ones. We start at hard 8, like published charts, because hitting is always best below that. Each row of <code>sims</code> is one simulated hand: the player’s hand, the dealer’s upcard, the action, and the result.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>N <span class="ot">&lt;-</span> <span class="dv">5000</span>   <span class="co"># hands per (hand, upcard, action)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>UPCARDS <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">11</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>HANDS <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">tibble</span>(<span class="at">total =</span> <span class="dv">8</span><span class="sc">:</span><span class="dv">20</span>, <span class="at">soft =</span> <span class="cn">FALSE</span>), </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">tibble</span>(<span class="at">total =</span> <span class="dv">13</span><span class="sc">:</span><span class="dv">20</span>, <span class="at">soft =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(HANDS))) {</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  total <span class="ot">&lt;-</span> HANDS<span class="sc">$</span>total[k]</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  soft <span class="ot">&lt;-</span> HANDS<span class="sc">$</span>soft[k]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  hand <span class="ot">&lt;-</span> <span class="fu">starting_hand</span>(total, soft)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  label <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">ifelse</span>(soft, <span class="st">'soft'</span>, <span class="st">'hard'</span>), total)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (upcard <span class="cf">in</span> UPCARDS) {</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (action <span class="cf">in</span> <span class="fu">c</span>(<span class="st">'hit'</span>, <span class="st">'stand'</span>)) {</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>      result <span class="ot">&lt;-</span> <span class="fu">replicate</span>(N, <span class="fu">play_hand</span>(hand, upcard, action))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>      rows[[<span class="fu">length</span>(rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        <span class="at">hand =</span> label, <span class="at">total =</span> total, <span class="at">soft =</span> soft, </span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">upcard =</span> upcard, <span class="at">action =</span> action, <span class="at">result =</span> result)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(rows)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="analysis" class="level3">
+<h3 class="anchored" data-anchor-id="analysis">Analysis</h3>
+<p>For each hand, upcard, and action, we computed the win rate and the average result. We compared actions by average result rather than the win rate alone since a tie is better than a loss. The best action is whichever has the higher average.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>summary <span class="ot">&lt;-</span> sims <span class="sc">%&gt;%</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(hand, total, soft, upcard, action) <span class="sc">%&gt;%</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">win_rate =</span> <span class="fu">mean</span>(result <span class="sc">==</span> <span class="dv">1</span>), </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">expected_value =</span> <span class="fu">mean</span>(result), </span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">'drop'</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>ev <span class="ot">&lt;-</span> summary <span class="sc">%&gt;%</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>win_rate) <span class="sc">%&gt;%</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> action, <span class="at">values_from =</span> expected_value) <span class="sc">%&gt;%</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">best =</span> <span class="fu">ifelse</span>(hit <span class="sc">&gt;</span> stand, <span class="st">'H'</span>, <span class="st">'S'</span>))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(summary, <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 7
+   hand    total soft  upcard action win_rate expected_value
+   &lt;chr&gt;   &lt;int&gt; &lt;lgl&gt;  &lt;dbl&gt; &lt;chr&gt;     &lt;dbl&gt;          &lt;dbl&gt;
+ 1 hard 10    10 FALSE      2 hit       0.548          0.171
+ 2 hard 10    10 FALSE      2 stand     0.365         -0.27 
+ 3 hard 10    10 FALSE      3 hit       0.566          0.207
+ 4 hard 10    10 FALSE      3 stand     0.387         -0.226
+ 5 hard 10    10 FALSE      4 hit       0.583          0.237
+ 6 hard 10    10 FALSE      4 stand     0.386         -0.228
+ 7 hard 10    10 FALSE      5 hit       0.598          0.263
+ 8 hard 10    10 FALSE      5 stand     0.421         -0.158
+ 9 hard 10    10 FALSE      6 hit       0.618          0.309
+10 hard 10    10 FALSE      6 stand     0.422         -0.156</code></pre>
+</div>
+</div>
+<p>For example, with a hard 10 against a dealer 2, hitting wins about 55% of the time, while standing wins only about 37% because standing on 10 only wins when the dealer busts.</p>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>ev <span class="sc">%&gt;%</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">type =</span> <span class="fu">ifelse</span>(soft, <span class="st">'Soft totals'</span>, <span class="st">'Hard totals'</span>), </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">upcard =</span> <span class="fu">factor</span>(upcard, <span class="at">levels =</span> UPCARDS, </span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">'2'</span>, <span class="st">'3'</span>, <span class="st">'4'</span>, <span class="st">'5'</span>, <span class="st">'6'</span>, </span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">'7'</span>, <span class="st">'8'</span>, <span class="st">'9'</span>, <span class="st">'10'</span>, <span class="st">'A'</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> upcard, <span class="at">y =</span> <span class="fu">factor</span>(total), <span class="at">fill =</span> best)) <span class="sc">+</span> </span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">color =</span> <span class="st">'white'</span>) <span class="sc">+</span> </span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> best)) <span class="sc">+</span> </span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>type, <span class="at">scales =</span> <span class="st">'free_y'</span>) <span class="sc">+</span> </span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">'Dealer upcard'</span>, <span class="at">y =</span> <span class="st">'Player total'</span>, <span class="at">fill =</span> <span class="st">'Best action'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="vignette_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The simulated chart matches the basic strategy chart except for hard 12 vs 4 and 6 since it’s too close to call with 5000 hands, and soft 18 vs A, where our hit once rule favors standing. The close calls show why the number of samples matters, as when two actions are nearly equal, the difference is smaller than the simulation’s random noise, and more hands are needed to separate them.</p>
+</section>
+</section>
+<section id="limitations-of-monte-carlo-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-of-monte-carlo-simulation">Limitations of Monte Carlo Simulation</h2>
+<p>Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player’s strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.</p>
+<p>Another limitation is sampling error. Even in the blackjack scenario where the assumption is met, random variation and fluctuations from the random sampling process can still affect results. We see this in example 1 on the convergence plot, where the Monte Carlo estimate still fluctuates, even as it converges by the Law of Large Numbers. In example 2, there are minute differences in the recreation of the basic strategy chart due to sampling variation deciding the winner between two very close probabilities.</p>
+<p>Finally, there is also the issue of computational cost. In example 2, we did not run as many simulations as we did in example 1 as it was necessary to simulate all possible scenarios of the player’s hand and the dealer’s upcard to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.</p>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>In this vignette, we introduced Monte Carlo simulation as a method to estimate probability through repeated random sampling.</p>
+<ul>
+<li>Example 1 demonstrates how to estimated the expected return rate with repeated sampling and how it converges as simulation count increases.</li>
+<li>Example 2 uses Monte Carlo simulation to estimate conditional win probabilities and expected value.</li>
+</ul>
+<p>Further topics for exploration include:</p>
+<ul>
+<li>Markov Chain Monte Carlo (MCMC): using another example where the target distribution is difficult to sample from</li>
+<li>Reinforcement Learning (RL): extending blackjack example 2 to train an agent that uses the estimated expected values as a base and updates through simulated blackjack rounds.</li>
+</ul>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
