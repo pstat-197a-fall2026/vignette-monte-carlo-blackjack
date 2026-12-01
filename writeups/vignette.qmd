@@ -9,16 +9,18 @@ authors:
 format: html
 ---
 
-# Introduction
+# Introduction/Abstract
 
-The “Monte Carlo method”, originally developed by Stanisław Ulam and John von Neumann in 1946, is a statistical method that relies on repeated random sampling to obtain some sort of a numerical result. Conceptually, it uses randomness to solve complex problems regarding uncertainty. By using random sampling, these methods allow researchers and professionals to approximate solutions for problems in areas such as finance, engineering, physics, statistics, and artificial intelligence. They are particularly useful for risk assessment, optimization, numerical integration, and modeling systems with uncertain inputs. For our vignette, we will base our examples on a popular casino game, Blackjack.
+The “Monte Carlo method”, originally developed by Stanisław Ulam and John von Neumann in 1946, is a statistical method that relies on repeated random sampling to obtain some sort of a numerical result. Conceptually, it uses randomness to solve complex problems regarding uncertainty. By using random sampling, these methods allow researchers and professionals to approximate solutions for problems in areas such as finance, engineering, physics, statistics, and artificial intelligence. 
+
+Monte Carlo is particularly useful for risk assessment, optimization, numerical integration, and modeling systems with uncertain inputs. For our vignette, we will base our examples on a popular casino game, Blackjack. Before we begin, let's define and motivate the usefulness of the Monte Carlo method on a more complex level.
 
 
 ## Definition
 
-Monte Carlo simulation estimates an unknown quantity by randomly sampling and simulating a process many times and averaging what happens. Formally, it is a multiple probability simulation technique that estimates a range of possible outcomes or results for a system or process by having it be run many times, with randomly sampled inputs drawn from defined probability distributions. Instead of a singular fixed value for unknown variables, it runs thousands or even millions of scenarios, each with different input values, aggregating results into a distribution of possible outcomes.
+To define the method more deeply, the Monte Carlo method estimates an unknown quantity by randomly sampling and simulating a process many times and averaging what happens. Formally, it is a multiple probability simulation technique that estimates a range of possible outcomes or results for a system or process by having it be run many times, with randomly sampled inputs drawn from defined probability distributions. Instead of a singular fixed value for unknown variables, it runs thousands or even millions of scenarios, each with different input values, aggregating results into a distribution of possible outcomes.
 
-If the quantity we want is an expectation $\theta = \mathbb{E}[h(X)]$, we draw $X_1, \dots, X_n$ independently and compute
+If the quantity we want is an expectation $\theta = \mathbb{E}[h(X)]$, we draw $X_1, \dots, X_n$ independently and compute:
 
 $$
 \hat{\theta}_n = \frac{1}{n}\sum_{i=1}^{n} h(X_i)
@@ -28,24 +30,24 @@ Probabilities are a special case. Since $P(A) = \mathbb{E}[\mathbf{1}_{\{X \in A
 
 ## Motivation
 
-Monte Carlo methods started with a card game. In 1946, Stanislaw Ulam was recovering from an illness and playing solitaire. He wondered how likely a random deal was to come out. After trying to work it out combinatorially, he realized it was easier to just play many games and count the wins. He and John von Neumann developed the idea at Los Alamos, and Nicholas Metropolis named it after the Monte Carlo casino, located in Monaco. 
+The birth of the Monte Carlo method, fittingly, all began with a card game. In 1946, Stanislaw Ulam was recovering from an illness and playing solitaire. He wondered how likely a random deal was to come out. After trying to work it out combinatorially, he realized it was easier to just play many games and count the wins. With help from John von Neumann, Ulam developed the idea at Los Alamos, and Nicholas Metropolis named it after the Monte Carlo casino, which is located in Monaco. 
 
-Blackjack has the same problem. One hand is easy to simulate: deal cards, follow rules, see who wins. But the exact probability is tedious to derive. The dealer’s draws depend on which cards have already appeared, a finite shoe makes successive draws independent, and every hit-or-stand decision branches the game tree. Simulation sidesteps all of this. And if we want to change a rule (dealer hits soft 17, six decks instead of one), we edit a line of code instead of redoing the math.
+Blackjack has the same problem. One hand is easy to simulate: deal out the cards, follow the rules of the game, and see who wins. However, the exact probability of winning on any one particular hand is tedious to derive. The dealer’s draws depend on which cards have already appeared, a finite shoe makes successive draws independent, and every hit-or-stand decision branches the game tree. Thankfully, the Monte Carlo simulation sidesteps all of this. Additionally, considering that blackjack rules may vary by casino, if we want to modify a rule (e.g. dealer hits soft 17, six decks instead of one), we can simply edit that rule within our simulation's code instead of redoing the math by hand.
 
 ## Methodology
 
-Every Monte Carlo study in this vignette follows the same steps:
+For the purposes of this vignette, every Monte Carlo procedure follows these same steps:
 
 | Step | General | In blackjack |
 |---|---|---|
 | 1. Define the target | the quantity $\theta$ to estimate | $P(\text{win})$, expected payoff, or $P(\text{win} \mid \text{hand}, \text{upcard}, \text{action})$ |
-| 2. Specify the random model | the distribution of the inputs | infinite deck (draws with replacement) vs. finite shoe; dealer stands on soft 17 |
+| 2. Specify the ruleset/random model | the distribution of the inputs | infinite deck (draws with replacement) vs. finite shoe; dealer stands on soft 17 |
 | 3. Simulate one trial | generate inputs, apply the rule $h$ | deal, play the hand under fixed rules, record the outcome |
 | 4. Repeat and average | compute $\hat{\theta}_n$ | win rate over $n$ hands |
 | 5. Quantify uncertainty | standard error, CI, convergence | is $n$ large enough to trust the estimate? |
 
 What's the probability of being dealt a natural blackjack (an ace plus a 10-value card) from a single 52-card deck? The exact answer is
-$\frac{4 \cdot 16}{\binom{52}{2}} \approx 0.0483$, so we can see whether simulation recovers it.
+$\frac{4 \cdot 16}{\binom{52}{2}} \approx 0.0483$, so we can see if the simulation recovers this value.
 
 ```{r}
 set.seed(123)
@@ -63,21 +65,27 @@ c(estimate = p_hat, lower = p_hat - 1.96 * se, upper = p_hat + 1.96 * se,
   exact = 4 * 16 / choose(52, 2))
 ```
 
+As we see from above, the simulation converges to about this value, so we know for sure it has worked as intended.
+
 ## Application
 
-Monte Carlo methods appear wherever a system is easy to simulate but hard to solve: neutron transport at Los Alamos (where the method was born), option pricing in finance,
+Monte Carlo methods are effective to use wherever a situation or problem regarding probabilities becomes hard to determine, but easy to simulate: neutron transport at Los Alamos (where the method was born), option pricing in finance,
 landing-site dispersion analysis for NASA's Mars missions, Bayesian computation through MCMC, and reinforcement learning, where agents estimate the value of a strategy by
-averaging returns over simulated episodes (Sutton & Barto use blackjack as their running example).
+averaging returns over simulated episodes (Sutton & Barto use blackjack as their running example). These are a few of the breadth of examples that Monte Carlo can be applied in real-world scenarios.
 
-In the rest of this vignette we apply these steps twice. **Example 1** estimates the expected profit/loss percentage per bet, under a fixed strategy. 
+In this vignette, we will derive the Monte Carlo method and apply it in two simulations within blackjack:
+
+**Example 1** estimates the expected profit/loss percentage per bet, under a fixed strategy. 
 **Example 2** estimates the average result of hitting vs standing for each (hand, upcard, action) combination to rebuild a hit/stand strategy chart.
 
 ## Example 1: Monte Carlo Estimation
-We use Monte Carlo methods to estimate the expected profit/loss of the player under a basic strategy. A basic strategy is a deterministic set of decisions for every combination of player and dealer totals that we may encounter. For the simplicity of this example, we limit the actions for the player to hitting (drawing another card) and standing (ending the turn). Given the set of decisions, we will run many simulations of blackjack to approximate the expected profit/loss rate. The basic strategy we want to evaluate looks like this:
+For our first example, we will use the Monte Carlo method to estimate the expected profit/loss of the player under a basic strategy. In simple terms: "Basic strategy" in blackjack is a deterministic set of decisions for every combination of player and dealer totals that we may encounter. 
 
-![Figure 1: One of many blackjack basic strategy charts. Source: [https://saliu.com/bbs/messages/593.html](https://saliu.com/bbs/messages/593.html)](vignette_files/hit-stand.png)
+While there are many variants of the basic strategy out there, for the simplicity of this example, we limit the actions for the player to hitting (drawing another card) and standing (ending the turn). Given the set of decisions, we will run many simulations of blackjack to approximate the expected profit/loss rate. With this criterion, we were able to find a basic strategy chart we want to simulate on that best fits this rule-set:
 
-This basic strategy is an example of a policy, where a policy is the rule used to determine actions until no more actions are left to be done. In the blackjack example, the player continues to hit until they reach a stopping condition, which is either the player going over 21, or reaching one of the gray squares in the chart above. This is a very simple example of Monte Carlo policy evaluation, although typically, the return at each possible state would be calculated. Monte Carlo policy evaluation is just one of many applications in the field of reinforcement learning. 
+![Figure 1: One of many blackjack basic strategy charts, perfect for our example. Source: [https://saliu.com/bbs/messages/593.html](https://saliu.com/bbs/messages/593.html)](vignette_files/hit-stand.png)
+
+This basic strategy is an example of policy, where a policy is the rule used to determine actions until no more actions are left to be done. In the blackjack example, the player continues to hit until they reach a stopping condition, which is either the player going over 21, or reaching one of the gray squares in the chart above. This is a very simple example of Monte Carlo policy evaluation, although typically, the return at each possible state would be calculated. The Monte Carlo policy evaluation is just one of many applications in the field of reinforcement learning. 
 
 ### Setup
 We define various helper functions to help us simulate blackjack. These functions involve generating the shoe, or possible cards that the player and dealer may draw from, calculating the value of a card and a hand, determining if the hand is soft (has an ace card valued at 11), and drawing a card.
@@ -132,7 +140,9 @@ draw_card <- function(shoe){
 }
 ```
 
-We then define the blackjack function which simulates a round of blackjack. Here, we use a shoe that consists of 8 decks. That is, we start a simulation with a shoe that has 8 decks worth of cards. When the shoe drops below 2 decks of cards (104 cards) after multiple simulations, we will reset the shoe by regenerating it.  
+We then define the blackjack function which simulates a round of blackjack. Here, we use a shoe that consists of 8 decks. That is, we start a simulation with a shoe that has 8 decks worth of cards, 416 cards in total. When the shoe drops below 2 decks of cards (104 cards) after multiple simulations, we will reset the shoe by regenerating it. 
+
+Why is this reshuffling condition in place? In blackjack, dealers typically offer the player with a "cut card" after the cards are properly shuffled; the player slides the card at any point in the shoe, which indicates when the dealing should stop and the deck should be reshuffled. For simplicity's sake, we will simulate that the cut card is consistently being placed 2 decks from the end of the shoe, which is where it typically is placed in real play.
 
 ```{r}
 blackjack_round <- function(){
@@ -237,7 +247,7 @@ blackjack_round <- function(){
 }
 ```
 
-To implement the Monte Carlo estimation of expected value, we will repeatedly run the blackjack simulation which samples multiple blackjack hand combinations and then calculate the average return. For our case, a win against the dealer counts as +1, or 100% of the original bet. A loss against the dealer counts as -1. If the dealer and player tie, the return is counted as 0. If the player gets a blackjack, then the player gets a return of +1.5, equivalent to 150% of the original bet. This is equivalent to 3:2 odds. As defined in our definitions, we are estimating the expectation like this: 
+To implement the Monte Carlo estimation of expected value, we will repeatedly run the blackjack simulation which samples multiple blackjack hand combinations and then calculate the average return. For our case, a win against the dealer counts as +1, or 100% of the original bet. A loss against the dealer counts as -1. If the dealer and player tie, the return is counted as 0. If the player gets a natural blackjack (a 10 [or face card] and an Ace), then the player gets a return of +1.5, equivalent to 150% of the original bet. This is equivalent to 3:2 odds. As defined in our definitions, we are estimating the expectation like this: 
 $$
 \widehat{\mathbb{E}[X]} = \frac{1}{n}\sum_{i=1}^{n} X_i
 $$
@@ -259,30 +269,30 @@ We can then analyze the results:
 ```{r}
 data.frame(win_rate = mean(outcomes > 0), tie_rate = mean(outcomes == 0), loss_rate = mean(outcomes < 0), expected_value = mean(outcomes))
 ```
-Through Monte Carlo simulation, we are able to estimate the expected return for the player in each blackjack game under our simple example. In our case, the expected return for the player is -0.0257, meaning the player is expected to lose 2.57% of their bet in each round of blackjack. We can also investigate the convergence of the approximation. We can see the uncertainty in our estimate based on whether the estimate has appeared to converge. 
+Through the Monte Carlo simulation, we are able to estimate the expected return for the player in each blackjack game under our simple example. In our case, the expected return for the player is -0.0257, meaning the player is expected to lose 2.57% of their bet on aggregate for each round of blackjack. We can also investigate the convergence of the approximation, by seeing the uncertainty in our estimate based on whether the estimate has appeared to converge. 
 ```{r, warning = F, message = F, fig.cap="Figure 2: Convergence of the player's expected value."}
 library(tidyverse)
 convergence <- data.frame(trial = 1:length(outcomes), edge = cumsum(outcomes) / seq_along(outcomes))
 ggplot(convergence, aes(x = trial, y = edge)) + geom_line() + labs(x = "Trial #", y = "Expected Return Estimate") # see the convergence of the player's expected value
 ```
-The approximation only starts to really stop fluctuating after 5000 trials. With fewer trials, the estimate can fluctuate significantly more. This shows the importance of choosing a sample size: a sample size that is too small may not converge fast enough while a large sample size may be too computationally expensive to run.
+The approximation only starts to really stop fluctuating after 5000 trials. With fewer trials, there is significantly more variance on the estimate. This shows the importance of choosing an appropriate sample size: a sample size that is too small may not converge fast enough and may result in inaccuracies, while a large sample size may be too computationally expensive to run.
 
 
 ## Example 2: Recreating a Hit/Stand Strategy Chart
 
-In Example 1, we used estimation to approximate the player's expected return. Here we use Monte Carlo for optimization instead. For every combination of player and dealer upcard, we want to know whether it is a better choice to hit or stand. Putting all of those answers together gives a strategy chart that we can compare with the published basic strategy chart.
+In Example 1, we used estimation to approximate the player's expected return. For this example, we will use Monte Carlo for optimizing the game of blackjack. For every combination of the player and dealer's up-card, we want to know whether it is a better choice to hit or stand. Combining all of those answers together gives us a basic strategy chart that we can compare with the published basic strategy chart from earlier.
 
-Working out each of these decisions would mean tracing every possible sequence of dealer draws by hand. With simulation, each decision is just "play it many times and average", and the same few lines of code handle every size.
+Working out each of these decisions would mean tracing every possible sequence of dealer draws by hand. However, with Monte Carlo simulation, each decision simply becomes "just play it many times and average", and the same few lines of code are able to handle every size.
 
-We follow the same steps as in the Methodology section:
+We follow the same steps as in the Methodology section, with some modifications compared to Example 1:
 
-1. Define the target: the average result (+1 win, 0 tie, -1 loss) of hitting vs standing for each hand and upcard
-2. Specify the random model: here an infinite deck is used so every card is drawn independently with the same probabilities. This differs from example 1 which uses a finite number of cards.
+1. Define the target: the average result (+1 win, 0 tie, -1 loss) of hitting vs standing for each hand and up-card
+2. Specify the random model: here, a continuous, infinite deck is used, so that every card is drawn independently with the same probabilities. This differs from example 1 which uses a finite amount of decks/cards.
 3. Simulate one trial: play a single hand from a fixed starting point and record the result.
-4. Repeat and average: play each combination 5000 times and keep the action with the higher average.
-5. Quantify uncertainty: check whether 5000 hands is enough to separate the two actions.
+4. Repeat and average: play each combination ~5000 times and keep the action with the higher average.
+5. Quantify uncertainty: check whether ~5000 hands is enough to separate the two actions.
 
-To keep the example simple, we used these rules:
+As with example 1, for simplicity, we will run this example with these fixed rules:
 
 - The dealer hits on 16 or below and stands on all 17s, including soft 17.
 - The player can only stand, or hit once then stand. There is no doubling, splitting, or surrendering.
@@ -424,24 +434,34 @@ ev %>%
   labs(x = 'Dealer upcard', y = 'Player total', fill = 'Best action')
 ```
 
-The simulated chart matches the basic strategy chart except for hard 12 vs 4 and 6 since it's too close to call with 5000 hands, and soft 18 vs A, where our hit once rule favors standing. The close calls show why the number of samples matters, as when two actions are nearly equal, the difference is smaller than the simulation's random noise, and more hands are needed to separate them.
+The simulated chart matches the basic strategy chart relatively well. Differences included the strategies for instances such as hard 12 vs 4 and 6, since it's too close to call with 5000 hands. Another instance is with the players' soft 18 vs the dealers' Ace, where our modified "hit once rule" made it so that the simulation favors standing. 
 
-## Limitations of Monte Carlo Simulation
+The close calls show why the number of samples matters, as when two actions are nearly equal, the difference is smaller than the simulation's random noise, and more hands are needed to definitively separate them. However, as with example 1, more samples makes computing them increasingly expensive, so be sure that said sample size isn't too large.
 
-Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player's strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.
+## Limitations of the Monte Carlo method
+
+As efficient as this method has proven to be, as with anything else, Monte Carlo isn't a perfect method, and has its drawbacks.
+
+Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player's strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. 
+
+When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.
 
 Another limitation is sampling error. Even in the blackjack scenario where the assumption is met, random variation and fluctuations from the random sampling process can still affect results. We see this in example 1 on the convergence plot, where the Monte Carlo estimate still fluctuates, even as it converges by the Law of Large Numbers. In example 2, there are minute differences in the recreation of the basic strategy chart due to sampling variation deciding the winner between two very close probabilities. 
 
-Finally, there is also the issue of computational cost. In example 2, we did not run as many simulations as we did in example 1 as it was necessary to simulate all possible scenarios of the player's hand and the dealer's upcard to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.
+Both of these examples show a downside in Monte Carlo methodology; you need your sample size to be just right for maximum effectiveness, as too little or too high either mean that inaccuracies will be present or that the simulation becomes very expensive to run.
+
+While on that note, we will quickly address the issue of computational costs and the differences of said costs between our examples. In example 2, we did not run as many simulations as we did in example 1, as it was necessary to simulate all possible scenarios of the player's hand and the dealer's up-card to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.
 
 ## Conclusion
 
 In this vignette, we introduced Monte Carlo simulation as a method to estimate probability through repeated random sampling.
 
- - Example 1 demonstrates how to estimated the expected return rate with repeated sampling and how it converges as simulation count increases.
- - Example 2 uses Monte Carlo simulation to estimate conditional win probabilities and expected value.
+ - Example 1 used the Monte Carlo method to demonstrate how to estimated the expected return rate with repeated sampling and how it converges as simulation count increases.
+ - Example 2 used Monte Carlo simulation to aggregate the result of hitting vs standing for each hand, up-card, and action combination, to rebuild and optimize an existing hit/stand basic strategy chart.
+ 
+In the end, we were able to produce two effective examples of the Monte Carlo methodology in action by way of blackjack. While there are limitations to the method, such as finding a delicate balance regarding sample size, the Monte Carlo method is an efficient way to simulate for problems that are difficult to determine probabilities for.
  
 Further topics for exploration include:
 
- - Markov Chain Monte Carlo (MCMC): using another example where the target distribution is difficult to sample from
+ - Markov Chain Monte Carlo (MCMC): using another example where the target distribution proves difficult to sample from
  - Reinforcement Learning (RL): extending blackjack example 2 to train an agent that uses the estimated expected values as a base and updates through simulated blackjack rounds.
