@@ -9,7 +9,7 @@ Vignette on Monte Carlo methods for estimation and optimization with application
 - Sophia Leng
 
 ## Vignette Abstract
-This vignette provides an introduction to Monte Carlo methods, including the motivation for using these techniques, the methodology behind these methods, and itspotential use cases.
+This vignette provides an introduction to Monte Carlo methods, including the motivation for using these techniques, the methodology behind these methods, and its potential use cases.
 We specifically focus on two common use cases of Monte Carlo methods: estimation and optimization.
 Our estimation example focuses on approximating the house edge over the player in blackjack through repeated sampling with a fixed policy. 
 Our optimization example focuses on deriving the best policy by determining the immediate best action for the player given the cards currently in play. 
