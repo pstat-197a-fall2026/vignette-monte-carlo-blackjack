@@ -30,10 +30,6 @@ Probabilities are a special case. Since $P(A) = \mathbb{E}[\mathbf{1}_{\{X \in A
 
 ## Motivation
 
-The birth of the Monte Carlo method, fittingly, all began with a card game. In 1946, Stanislaw Ulam was recovering from an illness and playing solitaire. He wondered how likely a random deal was to come out. After trying to work it out combinatorially, he realized it was easier to just play many games and count the wins. With help from John von Neumann, Ulam developed the idea at Los Alamos, and Nicholas Metropolis named it after the Monte Carlo casino, which is located in Monaco. 
-
-Blackjack has the same problem. One hand is easy to simulate: deal out the cards, follow the rules of the game, and see who wins. However, the exact probability of winning on any one particular hand is tedious to derive. The dealer’s draws depend on which cards have already appeared, a finite shoe makes successive draws independent, and every hit-or-stand decision branches the game tree. Thankfully, the Monte Carlo simulation sidesteps all of this. Additionally, considering that blackjack rules may vary by casino, if we want to modify a rule (e.g. dealer hits soft 17, six decks instead of one), we can simply edit that rule within our simulation's code instead of redoing the math by hand.
-
 We want to estimate the player's win probability and expected payoff under a fixed strategy, and in Example 2, the win probability for each (hand, upcard, action) combination. Each is an expectation, $\theta = E[h(X)]$, where $X$ is the random order of the cards and $h$ is the result of playing one hand.
 
 **The exact answer is hard to derive.** Calculating $P(\text{win})$ directly means adding up every sequence of cards that could come out of the shoe. The player's hit/stand decisions depend on their total and the dealer's upcard, aces count as 1 or 11, and the dealer draws an unknown number of cards. On top of that, cards are drawn without replacement, so each draw depends on every card already dealt. Assuming an infinite deck makes the math easier, but then we're no longer modeling the game we set up.
