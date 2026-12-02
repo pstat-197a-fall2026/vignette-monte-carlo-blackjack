@@ -446,17 +446,11 @@ The close calls show why the number of samples matters, as when two actions are 
 
 ## Limitations of the Monte Carlo method
 
-As efficient as this method has proven to be, as with anything else, Monte Carlo isn't a perfect method, and has its drawbacks.
-
-Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player's strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. 
-
-When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.
+Direct Monte Carlo simulation relies on the assumption that random samples can be generated from a certain probability distribution. In blackjack, the probability distribution of cards in the shoe is known, and samples are reliably obtained given that the rules of the game and the player's strategy is properly represented. However in other real life scenarios, the probability distribution may be unknown, or complex and difficult to sample from. When the distribution itself must be estimated, additional errors from misrepresentation of the underlying model may arise. As a result, even with a very large number of samples, the resulting estimate can still be biased.
 
 Another limitation is sampling error. Even in the blackjack scenario where the assumption is met, random variation and fluctuations from the random sampling process can still affect results. We see this in example 1 on the convergence plot, where the Monte Carlo estimate still fluctuates, even as it converges by the Law of Large Numbers. In example 2, there are minute differences in the recreation of the basic strategy chart due to sampling variation deciding the winner between two very close probabilities. 
 
-Both of these examples show a downside in Monte Carlo methodology; you need your sample size to be just right for maximum effectiveness, as too little or too high either mean that inaccuracies will be present or that the simulation becomes very expensive to run.
-
-While on that note, we will quickly address the issue of computational costs and the differences of said costs between our examples. In example 2, we did not run as many simulations as we did in example 1, as it was necessary to simulate all possible scenarios of the player's hand and the dealer's up-card to recreate a strategy chart. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will increase computational cost but also decrease sampling error.
+Finally, there is also the issue of the computational cost from sampling. In example 2, we did not run as many simulations as we did in example 1, as it was necessary to simulate all possible scenarios of the player's hand and the dealer's up-card to recreate a strategy chart. We then had to repeat the simulations for every scenario, so we chose a smaller number of samples. This shows a trade-off between computational cost and precision of the estimate, as running more simulations will decrease sampling error but will also increase computational cost.
 
 ## Conclusion
 
