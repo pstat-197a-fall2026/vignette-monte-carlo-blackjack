@@ -17,6 +17,7 @@ By the end of this vignette, readers should be able to identify the strengths an
 
 ## Repository Contents
 
+```
 root directory
 |-- scripts
     |-- example1.Rmd                      # Example 1 Work
@@ -36,6 +37,7 @@ root directory
 |-- LICENSE
 |-- README.md
 |-- vignette-monte-carlo-blackjack.Rproj
+```
 
 # Reference List
 - Sutton, Richard S., and Andrew G. Barto. Reinforcement Learning: An Introduction. 2nd ed., The MIT Press, 2018, pp. 113-142
