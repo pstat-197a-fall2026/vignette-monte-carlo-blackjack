@@ -17,7 +17,25 @@ By the end of this vignette, readers should be able to identify the strengths an
 
 ## Repository Contents
 
-TBD
+root directory
+|-- scripts
+    |-- example1.Rmd                      # Example 1 Work
+    |-- example2.ipynb                    # Example 2 Work
+    |-- vignette-script.R                 # All code used in the vignette
+|-- writeups
+    |-- vignette_files                    # Files used in vignette rendering
+        |-- example_1_simulation.rda      # Saved example 1 results for time
+        |-- example_2_simulation.rda      # Saved example 2 results for time
+        |-- figure-html
+        |-- figure-pdf
+        |-- hit-stand.png                 # Hit-stand chart
+        |-- libs
+    |-- vignette.html
+    |-- vignette.qmd                        
+|-- .gitignore
+|-- LICENSE
+|-- README.md
+|-- vignette-monte-carlo-blackjack.Rproj
 
 # Reference List
 - Sutton, Richard S., and Andrew G. Barto. Reinforcement Learning: An Introduction. 2nd ed., The MIT Press, 2018, pp. 113-142
